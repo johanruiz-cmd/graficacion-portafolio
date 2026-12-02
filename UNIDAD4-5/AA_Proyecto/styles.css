@@ -1,0 +1,348 @@
+:root {
+  --bg-dark: #0e1311;
+  --panel-bg: rgba(16, 24, 20, 0.84);
+  --jade: #10b981;
+  --jade-bright: #34d399;
+  --gold: #d97706;
+  --gold-light: #fbbf24;
+  --text-main: #f3f4f6;
+  --text-muted: #9ca3af;
+  --border-subtle: rgba(52, 211, 153, 0.25);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+body, html {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-dark);
+  color: var(--text-main);
+}
+
+#webgl-canvas {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* Pantalla de carga */
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: radial-gradient(circle at center, #162620 0%, #090d0b 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  transition: opacity 0.6s ease;
+}
+
+#loader.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader-emblem {
+  font-size: 3rem;
+  color: var(--jade-bright);
+  animation: pulse 1.8s infinite ease-in-out;
+}
+
+.progress-bar {
+  width: 260px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+#progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--jade), var(--gold-light));
+  transition: width 0.3s ease;
+}
+
+/* Mira central */
+#crosshair {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  border: 2px solid rgba(251, 191, 36, 0.85);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 10;
+}
+
+#hover-label {
+  position: fixed;
+  top: calc(50% + 18px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--panel-bg);
+  border: 1px solid var(--gold-light);
+  color: var(--gold-light);
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  pointer-events: none;
+  z-index: 15;
+  backdrop-filter: blur(6px);
+}
+
+/* HUD Superior */
+#hud-top {
+  position: fixed;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border-subtle);
+  padding: 10px 16px;
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand h2 {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.badge {
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid var(--jade);
+  color: var(--jade-bright);
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.hud-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 13px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--jade), #059669);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.12);
+}
+
+.btn-primary.active-tour {
+  background: linear-gradient(135deg, var(--gold), #b45309);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* HUD Inferior (Estaciones) */
+#hud-bottom {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  gap: 8px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border-subtle);
+  padding: 8px;
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  max-width: 95vw;
+  overflow-x: auto;
+}
+
+.station-btn {
+  background: transparent;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.station-btn.active,
+.station-btn:hover {
+  background: rgba(16, 185, 129, 0.22);
+  color: var(--jade-bright);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+}
+
+#controls-hint {
+  position: fixed;
+  bottom: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.6);
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  z-index: 15;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+#controls-hint code {
+  color: var(--gold-light);
+  font-weight: bold;
+}
+
+/* Modales */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.68);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  backdrop-filter: blur(5px);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  background: #131d19;
+  border: 1px solid var(--jade);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+}
+
+.close-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.modal-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold-light);
+}
+
+.modal-card h3 {
+  margin: 6px 0;
+  font-size: 1.35rem;
+  color: var(--jade-bright);
+}
+
+.modal-meta {
+  font-size: 0.85rem;
+  color: var(--gold-light);
+  margin-bottom: 12px;
+}
+
+.modal-card p {
+  line-height: 1.55;
+  font-size: 0.94rem;
+}
+
+.modal-extra {
+  margin-top: 14px;
+  padding: 12px;
+  background: rgba(16, 185, 129, 0.1);
+  border-left: 3px solid var(--jade);
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+/* Formulario Ficha */
+#ficha-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+#ficha-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+#ficha-form input {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 0.9rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.full-width {
+  width: 100%;
+  margin-top: 6px;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
